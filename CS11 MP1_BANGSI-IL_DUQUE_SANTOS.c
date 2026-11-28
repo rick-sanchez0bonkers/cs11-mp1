@@ -12,7 +12,7 @@ Date Started:
     November 9, 2026
 
 Date Finished:
-    November 27, 2026
+    November 28, 2026
 
 IMPORTANT INFORMATION:
     To compile on WINDOWS 
@@ -38,6 +38,7 @@ Credits to very useful resources used throughout the project:
 
     windows.h basics:
     https://learn.microsoft.com/en-us/windows/win32/learnwin32/creating-a-window
+    http://parallel.vub.ac.be/education/modula2/technology/Win32_tutorial/bitmaps.html
     https://winprog.org/tutorial/bitmaps.html
 
     windows.h docs:
@@ -46,6 +47,7 @@ Credits to very useful resources used throughout the project:
     https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-findfirstfilea
     https://learn.microsoft.com/en-us/windows/win32/api/minwinbase/ns-minwinbase-win32_find_dataa
     https://learn.microsoft.com/en-us/windows/win32/fileio/listing-the-files-in-a-directory
+    https://learn.microsoft.com/en-us/windows/win32/gdi/using-coordinate-spaces-and-transformations?redirectedfrom=MSDN
 
     wchar.h documentation:
     https://en.cppreference.com/c/header/wchar
@@ -57,6 +59,8 @@ Credits to very useful resources used throughout the project:
     https://stackoverflow.com/questions/3828835/how-can-we-check-if-a-file-exists-or-not-using-win32-program
     https://stackoverflow.com/questions/68215054/browse-a-whole-folder-in-c
     https://stackoverflow.com/questions/1541492/how-to-code-for-reducing-flicker-need-your-help-with-code-win32-vc-flicker
+    https://stackoverflow.com/questions/620745/c-rotating-a-vector-around-a-certain-point
+    https://articulatedrobotics.xyz/tutorials/coordinate-transforms/rotation-matrices-2d/
 -------------------------------------------------------*/
 
 // adds support for unicode characters. Adds the L prefix for strings which can specify wide character type.
@@ -81,7 +85,7 @@ Credits to very useful resources used throughout the project:
 
 // GRAPHICS CONSTANTS
 #define FRAME_RATE 60            // number of frames per second
-#define DEBUG_MODE 1             // if the console will print debug calls
+#define DEBUG_MODE 0             // if the console will print debug calls
 #define CONFIGSIZE 1024*2        // max len for .config files in animation folders.
 #define WINDOWWIDTH 750          // window width
 #define WINDOWHEIGHT 750         // window height
@@ -93,7 +97,7 @@ Credits to very useful resources used throughout the project:
 #define MIN_STAR_SIZE 5
 #define MAX_STAR_SIZE 20
 #define COLOR_KEY RGB(255,0,255) // this specific color is drawn as completely transparent.
-#define BACKGROUND_COLOR RGB(27, 51, 47)    // background color of the screen
+#define BACKGROUND_COLOR RGB(19, 8, 29)    // background color of the screen
 
 #define BMPPATH     L"bmp"
 #define SOURCEPATH  L"CS11 MP1_BANGSI-IL_DUQUE_SANTOS.c"
@@ -293,10 +297,10 @@ typedef struct {
     int framecount; // how much frames have elapsed?
     int framerate; // how much frames to wait before the next frame gets swapped
     int currframe; // what image are we on. starts at 0
-    int loop; // if it loops or not. boolean int        UNSUPPORTED
+    int loop; // if it loops or not. boolean int
     int enabled; // if it renders or not. boolean int
     double opacity; // 255 (opaque) to 0 (transparent). UNSUPPORTED
-    double rotation; // in degrees                      UNSUPPORTED
+    double rotation; // in degrees
     Vector2 position; // where on the screen to render
     Vector2 size; // what size to render the image?
     LPWSTR name; // the file name. if its an animation, gets the name of the folder
@@ -1494,7 +1498,7 @@ void updateDisplayedArea() {
                 // snakeRot %= 180; // doing this makes the tail rotations flip :/
                 tileimg->rotation = snakeRot;
                 
-                debug("headdir: %lf", dir);
+                // debug("headdir: %lf", dir);
             }
 
             free(filename);
@@ -1509,8 +1513,8 @@ void updateDisplayedArea() {
     for (int i = 1; i<SNAKE_ARR_LEN; i++) {
         Vector2 pos = SNAKE_ARR[i];
         Vector2 nextpos = SNAKE_ARR[i-1];
-        printv2(pos);
-        
+        // printv2(pos);
+        // 
         // calculate rotation
         Vector2 previousdirBodyDir;
         if (i == 1) { // prev = head
@@ -1521,8 +1525,8 @@ void updateDisplayedArea() {
 
         Vector2 forwardDir = v2add(nextpos, v2unary(pos));
         double dir = forwardDir.x*previousdirBodyDir.y - forwardDir.y*previousdirBodyDir.x;
-        printv2(forwardDir);
-        printv2(previousdirBodyDir);
+        // printv2(forwardDir);
+        // printv2(previousdirBodyDir);
         // debug("dir: %lf", dir);
         rot -= 90.0*dir;
 
@@ -1588,8 +1592,8 @@ void movesnake(Vector2 direction) {
         Vector2 head = futurepos; //SNAKE_ARR[0];
         ImageArray* headImg = SNAKEGAME_BACKGROUND[head.y][head.x];
         debug("DIED, %p", headImg);
-        printv2(SNAKE_ARR[0]);
-        printv2(futurepos);
+        // printv2(SNAKE_ARR[0]);
+        // printv2(futurepos);
 
         DIEDINDICATOR->position = v2(
             headImg->position.x - DIEDINDICATOR->size.x/2 + headImg->size.x/2,
@@ -1646,9 +1650,9 @@ void movesnake(Vector2 direction) {
         displayNumerals(SCORE, 
             v2(
                 WINDOWWIDTH/2,
-                SCORECARD->size.y + 25
+                SCORECARD->size.y + 65
             ),
-            50
+            40
         );
     }
 
@@ -1686,13 +1690,13 @@ void SNAKE_GAME() {
     DIEDINDICATOR->size = v2(75, 75);
     SCORECARD->enabled = 1;
     SCORECARD->size = v2(
-        WINDOWWIDTH*0.3,
-        WINDOWHEIGHT*0.1
+        WINDOWWIDTH*0.25,
+        WINDOWHEIGHT*0.08
     );
 
     SCORECARD->position = v2(
         WINDOWWIDTH/2 - SCORECARD->size.x/2,
-        WINDOWHEIGHT*0
+        WINDOWHEIGHT*0.07
     );
 
     LOSERCARD->size = v2(
@@ -1702,7 +1706,7 @@ void SNAKE_GAME() {
 
     LOSERCARD->position = v2(
         DIFFICULTYPROMPT->position.x,
-        DIFFICULTYPROMPT->position.y - 200
+        DIFFICULTYPROMPT->position.y - 170
     );
 
     WINNERCARD->size = v2(
@@ -1717,9 +1721,9 @@ void SNAKE_GAME() {
     displayNumerals(SCORE, 
         v2(
             WINDOWWIDTH/2,
-            SCORECARD->size.y + 25
+            SCORECARD->size.y + 65
         ),
-        50
+        40
     );
 
     // for some reason, if i load PLAYAGAINBUTTON here
@@ -1947,7 +1951,9 @@ void MAIN_MENU() {
     // these sizes and positions r got from trial
     // and error lol. 
 
-    BACKGROUND->size = v2(WINDOWWIDTH, WINDOWHEIGHT);
+    // weird
+    BACKGROUND->size = v2(WINDOWWIDTH-5, WINDOWHEIGHT-20);
+    BACKGROUND->position = v2(0,0);
 
     PLAYAGAINBUTTON->size = v2(
         WINDOWWIDTH*0.3,
@@ -2121,8 +2127,8 @@ void MAIN_MENU() {
     );
 
     EXITBUTTON->size = v2(
-        WINDOWWIDTH*0.25,
-        WINDOWHEIGHT*0.1
+        PLAYBUTTON->size.x,
+        PLAYBUTTON->size.y
     );
 
     EXITBUTTON->position = v2(
@@ -2130,11 +2136,47 @@ void MAIN_MENU() {
         WINDOWHEIGHT/2 - EXITBUTTON->size.y/2 + WINDOWHEIGHT*0.245
     );
 
+    // sync jitter
+    // for some reason this crashes the entire game???
+    // EXITBUTTON->currframe = PLAYBUTTON->currframe;
+    // EXITBUTTON->framecount = PLAYBUTTON->framecount;
+
     // enable them if we just finished a game
     TITLECARD->enabled = 1;
     EXITBUTTON->enabled = 1;
     PLAYBUTTON->enabled = 1;
     INSTRUCTIONSBUTTON->enabled = 1;
+
+    
+
+    debug("play button size:");
+    printv2(PLAYBUTTON->size);
+    debug("instruction size:");
+    printv2(INSTRUCTIONSBUTTON->size);
+    debug("quit size:");
+    printv2(EXITBUTTON->size);
+    
+    debug("easy size:");
+    printv2(EASYBUTTON->size);
+    debug("difficult size:");
+    printv2(DIFFICULTBUTTON->size);
+    debug("select difficulty size:");
+    printv2(DIFFICULTYPROMPT->size);
+    debug("confirm size:");
+    printv2(CONFIRMBUTTON->size);
+    
+    debug("upbtn size:");
+    printv2(UPBUTTON->size);
+    debug("down btn size:");
+    printv2(DOWNBUTTON->size);
+    debug("empty field size:");
+    printv2(EMPTYFIELD->size);
+    debug("playagain size:");
+    printv2(PLAYAGAINBUTTON->size);
+    debug("loser size:");
+    printv2(LOSERCARD->size);
+    debug("winner size:");
+    printv2(WINNERCARD->size);
 }
 
 /// @brief return to menu. have to put this here since it has to run MAIN_MENU()
@@ -2183,14 +2225,14 @@ void clearSnakeGame() {
 
     SCORECARD->position = v2(
         WINDOWWIDTH/2 - SCORECARD->size.x/2,
-        LOSERCARD->position.y + SCORECARD->size.y + 50
+        LOSERCARD->position.y + SCORECARD->size.y + 60
     );
     displayNumerals(SCORE, 
         v2(
             WINDOWWIDTH/2,
-            SCORECARD->position.y + 100
+            SCORECARD->position.y + 85
         ),
-        70
+        60
     );
 }
 
@@ -2271,7 +2313,7 @@ unsigned __stdcall thread(void *args) {
                     ((x - dx) * cos(delta)) - ((y - dy) * sin(delta)) + dx,
                     ((x - dx) * sin(delta)) + ((y - dy) * cos(delta)) + dy
                 );
-                if (ENABLE_STAR_ROTATION) {
+                if (ENABLE_STAR_ROTATION) { // this is really laggy
                     star->rotation = delta*STAR_SPIN_SPEED *dat.rotationSpeed / 10;
                 }
             }
@@ -2425,7 +2467,7 @@ void OnPaint(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
                 status = SelectObject(mem, hbitmap);
             }
             if (status == NULL || status == HGDI_ERROR) {
-                error("select obj failed");
+                werror(L"select obj failed. image: %s", imagedat->name);
             }
 
             // rotation support
@@ -2654,13 +2696,3 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
     return 0;
 }
-
-// this whole project is such a patchwork bruh
-// doing this blind and just searching up docs
-// was not the optimal decision...
-// a whole weeks worth of work just for something
-// so damn simple (in theory).. UGHHHH
-// this was a larger undertaking than i initially
-// thought. no wonder so much things exist just to
-// make rendering graphics a lot easier
-// bring me back to pygame.....
